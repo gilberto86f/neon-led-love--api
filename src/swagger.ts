@@ -572,6 +572,10 @@ export const swaggerSpec = {
             type: "array",
             items: { type: "string" },
             example: ["https://cdn.example.com/outdoor.jpg"],
+            description:
+              "Preview thumbnails, computed on every read — up to 4 URLs, one per linked product " +
+              "(that product's first image), skipping products with no images. Not stored and " +
+              "cannot be set directly; it always reflects the current linked products.",
           },
           slug: { type: "string", example: "outdoor-signs" },
           description: {
@@ -2925,7 +2929,8 @@ export const swaggerSpec = {
         tags: ["Categories"],
         summary: "List categories",
         description:
-          "Returns a paginated list of all categories ordered by ID. Each category includes its linked `productIds`.\n\n" +
+          "Returns a paginated list of all categories ordered by ID. Each category includes its linked `productIds` " +
+          "and an `images` preview (up to 4 thumbnail URLs, one per linked product).\n\n" +
           "Pass `productId` to filter to only categories linked to a specific product.",
         parameters: [
           ...paginationParameters,

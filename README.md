@@ -1719,11 +1719,20 @@ The **response** includes additional read-only fields populated by the system:
 | Field        | Type     | Notes                                                                                          |
 | ------------ | -------- | ---------------------------------------------------------------------------------------------- |
 | `id`         | number   | Auto-generated.                                                                                |
-| `images`     | string[] | Managed by a dedicated image service (not yet implemented).                                    |
+| `images`     | string[] | Preview thumbnails — up to 4 image URLs, computed fresh on every read (see below). Not stored, and not settable via the payload. |
 | `tagIds`     | number[] | IDs of linked tags. Managed by Tag service (not yet implemented).                              |
 | `productIds` | number[] | IDs of linked products. Managed via `POST/DELETE /products/:productId/categories/:categoryId`. |
 | `createdAt`  | string   | ISO datetime.                                                                                  |
 | `updatedAt`  | string   | ISO datetime.                                                                                  |
+
+#### Category `images` preview
+
+`images` is not a value you set directly — it's built on every read from the category's linked products, so it always reflects their current state:
+
+- Up to **one image per linked product** (that product's first image), in the order the products are linked to the category.
+- Capped at **4 images total**.
+- Products with no images are skipped (they don't count toward the cap and don't produce a blank entry).
+- If the category has no products, or none of its products have images, `images` is `[]`.
 
 ### Slide fields
 

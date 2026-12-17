@@ -25,15 +25,29 @@ export type CategoryPayload = Pick<
 > & { notes?: string };
 
 const withProducts = {
-  include: { products: { select: { id: true } } },
+  include: { products: { select: { id: true, images: true } } },
 } as const;
 
 type CategoryWithProducts = Prisma.CategoryGetPayload<typeof withProducts>;
+
+const MAX_PREVIEW_IMAGES = 4;
+
+// One thumbnail per product (its first image), capped at MAX_PREVIEW_IMAGES, skipping imageless products.
+const previewImages = (products: CategoryWithProducts["products"]) => {
+  const images: string[] = [];
+  for (const product of products) {
+    if (images.length >= MAX_PREVIEW_IMAGES) break;
+    const [firstImage] = product.images;
+    if (firstImage) images.push(firstImage);
+  }
+  return images;
+};
 
 const toResponse = (cat: CategoryWithProducts) => {
   const { products, ...rest } = cat;
   return {
     ...rest,
+    images: previewImages(products),
     tagIds: [] as Tag["id"][], // populated once Tag relation is implemented
     productIds: products.map((p) => p.id),
   };
